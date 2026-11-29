@@ -19,9 +19,8 @@
         {% endfor %}
         {% set album = post.extra.album if post.extra and post.extra.album else '' %}
         {% set cover_src = ns.cover %}
-        {% set logo_src = post.platform.logo %}
         <main class="relative isolate w-[620px] overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-950">
-            {{ render_ambient(cover_src, logo_src) }}
+            {{ render_ambient(data.meta.ambient_rgb) }}
             <div class="relative z-[1] flex flex-col">
                 <div class="flex items-center justify-between px-8 pt-8 pb-2">
                     <div class="flex items-center gap-3">
@@ -123,10 +122,10 @@
 
                 <div class="mx-8 mt-6 mb-7 flex items-end justify-between gap-6">
                     {% if post.qrcode %}
-                        <img src="{{ post.qrcode }}" alt="二维码" class="h-20 w-20 shrink-0 rounded-lg" />
+                        <img src="{{ post.qrcode }}" alt="二维码" class="h-20 w-20 shrink-0" />
                     {% endif %}
                 </div>
-                <footer class="mx-8 flex items-center justify-between border-t border-gray-100 py-5 text-[10px] font-black uppercase tracking-widest text-gray-300 antialiased dark:border-slate-800 dark:text-slate-600">
+                <footer class="mx-8 flex items-center justify-between border-t border-gray-100 py-5 text-[10px] font-black uppercase tracking-widest text-slate-600 antialiased dark:border-slate-800 dark:text-slate-400">
                     <span>{{ meta.bot_name }} Parser</span><span>Rendering at {{ meta.rendering_time }}</span>
                 </footer>
             </div>

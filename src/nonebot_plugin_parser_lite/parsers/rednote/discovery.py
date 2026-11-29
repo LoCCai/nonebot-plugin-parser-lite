@@ -10,7 +10,7 @@ from ...data import ContentItem
 from ...download import DOWNLOADER
 from ...utils.format import replace_placeholder_to_sticker
 
-REDNOTE_PATTERN = re.compile(r"\[(?P<name>[^]]+[a-zA-Z])\]")
+REDNOTE_PATTERN = re.compile(r"\[(?P<name>[^]]+)\]")
 REDNOTE_RETRYABLE_HTTP_STATUSES = frozenset({422, 424})
 
 
@@ -90,7 +90,7 @@ class Image(Struct):
     def url(self) -> str:
         """图片无水印直链"""
         return (
-            f"https://ci.xiaohongshu.com/{self.fileId}?imageView2/2/w/1080/format/jpg"
+            f"https://ci.xiaohongshu.com/{self.fileId}?imageView2/2/w/2160/format/jpg"
         )
 
 

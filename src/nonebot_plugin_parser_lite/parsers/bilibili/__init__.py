@@ -13,7 +13,6 @@ from ...exception import DownloadException, TipException
 from ...utils.bilibili.a2v import bv2av
 from ...utils.bilibili.bangumi import Bangumi
 from ...utils.bilibili.bilibili.app.dynamic.v2 import dynamic_pb2, opus_pb2
-from ...utils.bilibili.bilibili.app.view.v1 import view_pb2
 from ...utils.bilibili.bilibili.main.community.reply.v1 import reply_pb2
 from ...utils.bilibili.client import HEADERS
 from ...utils.bilibili.comment import CommentResourceType, get_comments
@@ -191,6 +190,10 @@ class BilibiliParser(BaseParser):
             if self.black_mids is None:
                 self.black_mids = set()
 
+    async def on_startup(self) -> None:
+        """预热黑名单"""
+        await self.load_black_list()
+
     async def raise_if_in_black_list(self, mid: int):
         """
         检查用户是否在黑名单中
@@ -198,7 +201,7 @@ class BilibiliParser(BaseParser):
         :raise TipException: 用户在黑名单中
         """
         if self.black_mids is None:
-            # 首次并发请求只加载一次黑名单
+            # 正常不会走这里兜底
             async with self._black_list_lock:
                 if self.black_mids is None:
                     await self.load_black_list()
@@ -246,10 +249,10 @@ class BilibiliParser(BaseParser):
 
     @handle(
         "bilibili.com",
-        r"/(?P<bvid>BV[0-9A-Za-z]{10})",
+        r"/(?P<bvid>BV1[1-9A-HJ-NP-Za-km-z]{9})",
         params={"p": {"default": "1", "as_int": True, "required": False}},
     )
-    @handle("BV", r"^(?P<bvid>BV[0-9a-zA-Z]{10})(?:\s)?(?P<p>\d{1,3})?$")
+    @handle("BV", r"(?P<bvid>BV1[1-9A-HJ-NP-Za-km-z]{9})")
     @handle("bilibili.com", "/list/watchlater", params={"bvid": {}})
     async def _parse_bv(self, searched: MatchWithParams):
         """解析视频信息"""
@@ -263,7 +266,7 @@ class BilibiliParser(BaseParser):
         r"/av(?P<avid>\d{6,})",
         params={"p": {"default": "1", "as_int": True, "required": False}},
     )
-    @handle("av", r"^av(?P<avid>\d{6,})(?:\s)?(?P<p>\d{1,3})?$")
+    @handle("av", r"av(?P<avid>\d{6,})")
     async def _parse_av(self, searched: MatchWithParams):
         """解析视频信息"""
         avid = int(searched["avid"])
@@ -315,7 +318,7 @@ class BilibiliParser(BaseParser):
         """
 
         video = await self._get_video(bvid=bvid, avid=avid)
-        video_info: view_pb2.ViewReply = await video.get_info()
+        video_info = await video.get_info()
         arc = video_info.arc
 
         await self.raise_if_in_black_list(arc.author.mid)
